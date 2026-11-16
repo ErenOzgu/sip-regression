@@ -64,6 +64,9 @@ MUTANTS = [
     ("short-call-never-ends", "extension 601 keeps the caller on the line",
      replace("extensions.conf", "exten = 601,1,Answer()\n same = n,Wait(1)", "exten = 601,1,Answer()\n same = n,Wait(60)"),
      ["call_ended_by_pbx"]),
+    ("allows-any-codec", "endpoint 101 also allows G.722, which a caller offers alone",
+     replace("pjsip.conf", "allow = alaw,ulaw\nauth = auth101", "allow = alaw,ulaw,g722\nauth = auth101"),
+     ["invite_no_common_codec"]),
 ]
 
 

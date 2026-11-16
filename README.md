@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/banner.svg" alt="sip-regression: a real Asterisk, a real SIP client, 22 checks, and ten broken PBXes that must fail them" width="100%">
+  <img src="docs/banner.svg" alt="sip-regression: a real Asterisk, a real SIP client, 23 checks, and eleven broken PBXes that must fail them" width="100%">
 </p>
 
 <p align="center">
@@ -16,7 +16,7 @@ The test PBX configuration is in [`pbx/`](pbx/) and is deliberately small. Point
 
 ## What it checks
 
-22 checks, about 45 seconds. `python3 -m sipreg --list` prints them; add `--json` for a JSON array of `name`, `group`, `title` and `needs_raw`.
+23 checks, about 45 seconds. `python3 -m sipreg --list` prints them; add `--json` for a JSON array of `name`, `group`, `title` and `needs_raw`.
 
 | Group | Check | What it proves |
 |---|---|---|
@@ -147,7 +147,7 @@ These came from running against real Asterisk 18 and 20, not from the documentat
 pbx/             test PBX configuration (templates)
 scenarios/       SIPp scenarios: registration, calls, phones (XML)
 sipreg/
-  suite.py       the 22 checks
+  suite.py       the 23 checks
   pbx.py         starts Asterisk, asks it questions (contacts, channels, listeners, logs)
   sipp.py        runs a scenario, reads its statistics and trace
   trace.py       checks that the scenarios themselves spoke correct SIP
@@ -155,14 +155,14 @@ sipreg/
   malformed.py   35 hostile datagrams and the INVITE flood
   pcap.py        writes the RTP audio SIPp plays (no binary files in the repository)
   report.py      JUnit XML and Markdown
-hack/mutants.py  breaks the PBX ten ways and checks the suite notices
+hack/mutants.py  breaks the PBX eleven ways and checks the suite notices
 tests/           unit tests that need neither Asterisk nor SIPp
 ```
 
 ## Limits
 
 - **UDP only.** No TCP, TLS or WebSocket transports, no SRTP.
-- **One PBX, one codec family.** G.711 on loopback; no transcoding, no video, no T.38, no NAT.
+- **One PBX, one codec family.** G.711 on loopback; one check that a caller offering no allowed codec is refused with 488, but no transcoding, no video, no T.38, no NAT.
 - **Not a benchmark.** The load checks prove that nothing breaks under a burst on one machine, not how many calls a server can carry.
 - **Linux with `/proc`.** The listener and memory checks read it.
 - **Asterisk 18 and 20, PJSIP.** `chan_sip` is switched off in the test PBX.

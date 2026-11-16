@@ -181,6 +181,17 @@ def _(ctx: Context) -> None:
     ctx.wait_idle()
 
 
+@case("invite_no_common_codec", "an INVITE offering only a codec the endpoint does not allow gets 488")
+def _(ctx: Context) -> None:
+    mark = ctx.pbx.log_mark()
+    r = ctx.sipp("invite_no_common_codec")
+    got = finals(r)
+    expect(len(got) == 2 and got[0] == "401 Unauthorized" and got[1].startswith("488 "),
+           f"a challenge, then 488 (G.722 offered, endpoint allows alaw and ulaw only); got {got}")
+    expect("Executing [600@internal" not in ctx.pbx.log_since(mark), "the echo extension was never executed")
+    ctx.wait_idle()
+
+
 @case("invite_congestion", "an extension that answers Congestion() gives the caller 503")
 def _(ctx: Context) -> None:
     r = ctx.sipp("invite_congestion", service="603")

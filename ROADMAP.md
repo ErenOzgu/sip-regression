@@ -4,7 +4,7 @@ Small steps, in order. A step is done when it has tests, the README says what ch
 has a line for it. A check that is added also gets a mutant in `hack/mutants.py` that it has to catch. Each step is
 meant to be a few hours of work, not a rewrite.
 
-- [ ] `invite_no_common_codec`: an INVITE whose SDP offers only a codec the PBX does not allow gets `488`, and a mutant
+- [x] `invite_no_common_codec`: an INVITE whose SDP offers only a codec the PBX does not allow gets `488`, and a mutant
       that allows every codec
 - [ ] `register_over_tcp`: a loopback TCP transport in the test PBX and a registration over it (SIPp `-t t1`)
 - [ ] `call_over_tcp`: a call over the same transport

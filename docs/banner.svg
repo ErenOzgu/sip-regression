@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1280" height="420" viewBox="0 0 1280 420" role="img" aria-labelledby="t d">
   <title id="t">sip-regression</title>
-  <desc id="d">SIPp scenarios and a Python runner that put a real Asterisk through 22 checks: registration, calls, audio, hostile packets, load. Ten deliberately broken PBXes must fail them.</desc>
+  <desc id="d">SIPp scenarios and a Python runner that put a real Asterisk through 23 checks: registration, calls, audio, hostile packets, load. Eleven deliberately broken PBXes must fail them.</desc>
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#0d1117"/>
@@ -21,10 +21,10 @@
   <g font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif">
     <text x="64" y="128" font-size="13" letter-spacing="3" fill="#58a6ff" font-weight="600">REGRESSION SUITE  ·  SIPp  ·  ASTERISK</text>
     <text x="62" y="196" font-size="58" font-weight="700" fill="#f0f6fc">sip-regression</text>
-    <text x="64" y="244" font-size="22" fill="#9aa7b8">A real Asterisk, a real SIP client, 22 checks,</text>
-    <text x="64" y="274" font-size="22" fill="#9aa7b8">and ten broken PBXes that must fail them.</text>
+    <text x="64" y="244" font-size="22" fill="#9aa7b8">A real Asterisk, a real SIP client, 23 checks,</text>
+    <text x="64" y="274" font-size="22" fill="#9aa7b8">and eleven broken PBXes that must fail them.</text>
     <g font-size="14" font-weight="600" fill="#d0d7de">
-      <rect x="64" y="304" width="109" height="34" rx="17" fill="#ffffff" fill-opacity="0.07" stroke="#ffffff" stroke-opacity="0.14"/><text x="118" y="326" text-anchor="middle">22 checks</text>
+      <rect x="64" y="304" width="109" height="34" rx="17" fill="#ffffff" fill-opacity="0.07" stroke="#ffffff" stroke-opacity="0.14"/><text x="118" y="326" text-anchor="middle">23 checks</text>
       <rect x="185" y="304" width="176" height="34" rx="17" fill="#ffffff" fill-opacity="0.07" stroke="#ffffff" stroke-opacity="0.14"/><text x="273" y="326" text-anchor="middle">10 mutants caught</text>
       <rect x="373" y="304" width="134" height="34" rx="17" fill="#ffffff" fill-opacity="0.07" stroke="#ffffff" stroke-opacity="0.14"/><text x="440" y="326" text-anchor="middle">JUnit report</text>
     </g>
