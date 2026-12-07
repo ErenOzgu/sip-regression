@@ -43,7 +43,7 @@ being wrong. Without a check on the scenario, a green result would not mean much
 
 `hack/mutants.py` breaks the test PBX on purpose, one way at a time (an anonymous endpoint, a missing `auth` line,
 `strictrtp = no`, AMI on `0.0.0.0`, a catch-all dialplan pattern, an extension that never hangs up, and so on) and runs the
-check that should notice. CI runs it and every one of the eleven mutants has to be caught.
+check that should notice. CI runs it and every one of the twelve mutants has to be caught.
 
 There is also a control inside the suite: `media_control_loose_rtp_is_detected` boots a second PBX with strict RTP off and
 requires the injection to be answered. Without it, "nothing came back" could mean the test never injected anything.
@@ -63,7 +63,7 @@ those are tolerated after `survives_malformed_packets` and only from `pjproject`
 
 * Unit tests that need neither Asterisk nor SIPp, on Python 3.10 and 3.13.
 * The suite itself, on a real Asterisk: Ubuntu 22.04 (Asterisk 18) and 24.04 (Asterisk 20), with `--require-all`.
-* The eleven mutants, in CI.
+* The twelve mutants, in CI.
 * The scenarios are checked for correct SIP by `trace.py`.
 
 ## What would be changed next
@@ -76,7 +76,7 @@ transport is first.
 **Why not test the configuration files?** That is what [asterisk-conf-lint](https://github.com/ErenOzgu/asterisk-conf-lint)
 is for. This suite tests behaviour: what the PBX does when it is attacked or misused.
 
-**How do you know a check can fail?** The eleven mutants. Each breaks the PBX in one way and names the check that has to
+**How do you know a check can fail?** The twelve mutants. Each breaks the PBX in one way and names the check that has to
 catch it; CI fails if one is missed.
 
 **Why SIPp?** It is the standard tool for scripted SIP and it is what telecom people already know.
@@ -95,7 +95,7 @@ sudo systemctl stop asterisk
 sudo setcap cap_net_raw+ep "$(readlink -f "$(which sipp)")"
 python3 -m sipreg --list
 python3 -m sipreg --only register_wrong_password media_ignores_strangers
-python3 hack/mutants.py            # the same suite against eleven deliberately broken PBXs
+python3 hack/mutants.py            # the same suite against twelve deliberately broken PBXs
 ```
 
 What to say: the two checks show a refusal that fail2ban can act on, and strict RTP keeping an outsider out of a call. The

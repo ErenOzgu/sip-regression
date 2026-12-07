@@ -74,5 +74,5 @@ jobs:
           sudo apt-get update -qq
           sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq asterisk sip-tester python3
           sudo systemctl stop asterisk || true
-      - name: Break the PBX eleven ways, each must be caught
+      - name: Break the PBX twelve ways, each must be caught
         run: hack/annotate.sh python3 hack/mutants.py
