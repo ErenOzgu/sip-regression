@@ -8,7 +8,7 @@ meant to be a few hours of work, not a rewrite.
       that allows every codec
 - [ ] `register_over_tcp`: a loopback TCP transport in the test PBX and a registration over it (SIPp `-t t1`)
 - [ ] `call_over_tcp`: a call over the same transport
-- [ ] `max_contacts`: a second registration from the same endpoint replaces the first when `remove_existing` is set,
+- [x] `max_contacts`: a second registration from the same endpoint replaces the first when `remove_existing` is set,
       and a mutant that lets contacts pile up
 - [x] `--list --json`: the checks as JSON, for tools
 - [ ] A first release (`v0.1.0`) with a release workflow, like the other repositories have

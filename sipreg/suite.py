@@ -128,6 +128,19 @@ def _(ctx: Context) -> None:
     expect("101" not in ctx.pbx.contacts(), "endpoint 101 has no contact after REGISTER with Expires: 0")
 
 
+@case("register_replaces_contact", "a second registration from the same endpoint replaces the first (max_contacts = 1)")
+def _(ctx: Context) -> None:
+    ctx.sipp("register_ok", contact_port=5195, label="register_first")
+    try:
+        ctx.sipp("register_ok", contact_port=5196, label="register_second")
+        uris = ctx.pbx.contact_uris("101")
+        expect(len(uris) == 1, f"exactly one contact for 101 after two registrations from different addresses; got {uris}")
+        expect(uris[0].endswith(":5196") or ":5196;" in uris[0], f"the newer contact (port 5196) won; got {uris}")
+    finally:
+        ctx.sipp("unregister", ok=False)
+    expect("101" not in ctx.pbx.contacts(), "endpoint 101 has no contact after REGISTER with Expires: 0")
+
+
 @case("register_wrong_password", "a wrong password is refused and shows up as a security event")
 def _(ctx: Context) -> None:
     mark = len(ctx.pbx.security_log())

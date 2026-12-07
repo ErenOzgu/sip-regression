@@ -141,6 +141,11 @@ class Pbx:
         out = self.cli("pjsip show contacts")
         return sorted(set(re.findall(r"Contact:\s+(\w+)/", out)))
 
+    def contact_uris(self, endpoint: str) -> list[str]:
+        """The contact URIs stored for one endpoint, like "sip:101@127.0.0.1:5180"."""
+        out = self.cli("pjsip show contacts")
+        return sorted(re.findall(rf"Contact:\s+{re.escape(endpoint)}/(\S+)", out))
+
     def listeners(self) -> list[str]:
         """Sockets Asterisk is listening on, like "udp 127.0.0.1:5160".
 

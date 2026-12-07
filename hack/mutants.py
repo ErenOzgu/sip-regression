@@ -67,6 +67,10 @@ MUTANTS = [
     ("allows-any-codec", "endpoint 101 also allows G.722, which a caller offers alone",
      replace("pjsip.conf", "allow = alaw,ulaw\nauth = auth101", "allow = alaw,ulaw,g722\nauth = auth101"),
      ["invite_no_common_codec"]),
+    ("contacts-pile-up", "endpoint 101 keeps up to five contacts and never replaces the old one",
+     replace("pjsip.conf", "type = aor\nmax_contacts = 1\nremove_existing = yes\n\n[102]",
+             "type = aor\nmax_contacts = 5\nremove_existing = no\n\n[102]"),
+     ["register_replaces_contact"]),
 ]
 
 
