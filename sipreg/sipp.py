@@ -115,13 +115,14 @@ class Running:
 def start(scenario: str, *, target_port: int, local_port: int, workdir: Path, user: str = "101",
           password: str = "", service: str = "600", calls: int = 1, rate: float | None = None,
           max_concurrent: int | None = None, timeout: int = 30, extra: list[str] | None = None,
-          label: str | None = None, contact_port: int | None = None, binary: str = "sipp") -> Running:
+          label: str | None = None, contact_port: int | None = None, transport: str = "u1",
+          binary: str = "sipp") -> Running:
     """Start scenarios/<scenario>.xml against 127.0.0.1:target_port.
 
     -au/-ap are what the [authentication] keyword uses; -s is the user part of the
     request URI; "user" and "contact_port" (where a REGISTER says the phone can be reached;
     default: the local port) are available in the XML as [user] and [contact_port]. label keeps the log files of
-    two runs of the same scenario apart.
+    two runs of the same scenario apart. transport is SIPp's -t value: "u1" (UDP, the default) or "t1" (TCP).
     """
     if shutil.which(binary) is None:
         raise RuntimeError(f"{binary} is not installed")
@@ -136,7 +137,7 @@ def start(scenario: str, *, target_port: int, local_port: int, workdir: Path, us
         f.unlink(missing_ok=True)
     cmd = [
         binary, f"127.0.0.1:{target_port}", "-sf", str(SCENARIOS / f"{scenario}.xml"),
-        "-i", "127.0.0.1", "-p", str(local_port), "-t", "u1", "-nostdin",
+        "-i", "127.0.0.1", "-p", str(local_port), "-t", transport, "-nostdin",
         "-m", str(calls), "-timeout", f"{timeout}s", "-timeout_error",
         "-au", user, "-ap", password, "-s", service, "-key", "user", user, "-key", "contact_port", str(contact_port or local_port),
         "-trace_err", "-error_file", str(files["errors"]), "-trace_msg", "-message_file", str(files["messages"]),

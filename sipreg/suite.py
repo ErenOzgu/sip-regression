@@ -39,6 +39,7 @@ def case(name: str, title: str, group: str = "signalling", needs_raw: bool = Fal
 # Ports used on loopback. The PBX listens on Context.pbx.sip_port; SIPp uses these.
 CALLER_PORT, PHONE_PORT, PHONE_REG_PORT = 5180, 5190, 5191
 UA_SIP_PORT, UA_RTP_PORT, OUTSIDER_PORT = 5182, 6002, 6100
+TCP_PORTS = 5183, 5184  # SIPp's own ports for the TCP registration and its removal
 PROVISIONAL = re.compile(r"^1\d\d ")
 
 
@@ -139,6 +140,19 @@ def _(ctx: Context) -> None:
     finally:
         ctx.sipp("unregister", ok=False)
     expect("101" not in ctx.pbx.contacts(), "endpoint 101 has no contact after REGISTER with Expires: 0")
+
+
+@case("register_over_tcp", "a phone registers and unregisters over TCP on the same address and port")
+def _(ctx: Context) -> None:
+    first, second = TCP_PORTS
+    try:
+        r = ctx.sipp("register_ok", transport="t1", local_port=first, label="register_tcp")
+        expect(r.messages is not None and "SIP/2.0/TCP" in r.messages.read_text(errors="replace"),
+               "the REGISTER really travelled over TCP (not a silent fall back to UDP)")
+        expect("101" in ctx.pbx.contacts(), "endpoint 101 has a contact after REGISTER over TCP")
+    finally:
+        ctx.sipp("unregister", transport="t1", local_port=second, label="unregister_tcp", ok=False)
+    expect("101" not in ctx.pbx.contacts(), "endpoint 101 has no contact after REGISTER with Expires: 0 over TCP")
 
 
 @case("register_wrong_password", "a wrong password is refused and shows up as a security event")
@@ -358,11 +372,11 @@ def _(ctx: Context) -> None:
 
 
 # =========================================================================== posture
-@case("listens_only_where_expected", "the only open port is SIP on the loopback address: no AMI, HTTP, IAX or second SIP stack",
+@case("listens_only_where_expected", "the only open ports are SIP (UDP and TCP) on the loopback address: no AMI, HTTP, IAX or second SIP stack",
       "posture")
 def _(ctx: Context) -> None:
     ctx.wait_idle()
-    wanted = [f"udp 127.0.0.1:{ctx.pbx.sip_port}"]
+    wanted = [f"tcp 127.0.0.1:{ctx.pbx.sip_port}", f"udp 127.0.0.1:{ctx.pbx.sip_port}"]
     expect_equal(ctx.pbx.listeners(), wanted, "sockets Asterisk is listening on")
 
 

@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/banner.svg" alt="sip-regression: a real Asterisk, a real SIP client, 24 checks, and twelve broken PBXes that must fail them" width="100%">
+  <img src="docs/banner.svg" alt="sip-regression: a real Asterisk, a real SIP client, 25 checks, and fourteen broken PBXes that must fail them" width="100%">
 </p>
 
 <p align="center">
@@ -16,11 +16,12 @@ The test PBX configuration is in [`pbx/`](pbx/) and is deliberately small. Point
 
 ## What it checks
 
-24 checks, about 45 seconds. `python3 -m sipreg --list` prints them; add `--json` for a JSON array of `name`, `group`, `title` and `needs_raw`.
+25 checks, about 45 seconds. `python3 -m sipreg --list` prints them; add `--json` for a JSON array of `name`, `group`, `title` and `needs_raw`.
 
 | Group | Check | What it proves |
 |---|---|---|
 | **signalling** | `register_with_password` | A phone with the right password registers, and `Expires: 0` removes it again |
+| | `register_over_tcp` | A phone registers and unregisters over TCP, on the same loopback address and port as UDP; the trace is checked to show the REGISTER really went over TCP |
 | | `register_replaces_contact` | A second REGISTER from the same endpoint at another address replaces the first contact instead of piling up (`max_contacts = 1`) |
 | | `register_wrong_password` | A wrong password is refused with 401 and shows up in the security log as `ChallengeResponseFailed`, the line fail2ban reads |
 | | `register_unknown_user` | An unknown user gets *exactly* the answers a wrong password gets, so accounts cannot be guessed. The security log still tells the two apart (`InvalidAccountID`) |
@@ -36,7 +37,7 @@ The test PBX configuration is in [`pbx/`](pbx/) and is deliberately small. Point
 | **media** | `media_is_echoed` | 100 RTP packets into the echo test come back intact and in order |
 | | `media_ignores_strangers` | With strict RTP, 110 packets injected from an address that is not in the call are dropped and never answered, and the real call is not disturbed |
 | | `media_control_loose_rtp_is_detected` | The control for the check above: with strict RTP switched off the same injection *is* answered |
-| **posture** | `listens_only_where_expected` | The only open port is SIP on the loopback address: no AMI, no HTTP, no IAX, no second SIP stack |
+| **posture** | `listens_only_where_expected` | The only open ports are SIP on the loopback address, UDP and TCP: no AMI, no HTTP, no IAX, no second SIP stack |
 | **robustness** | `survives_malformed_packets` | 35 broken datagrams (truncated, no Via, 300 Via headers, NUL bytes, a 64 KB datagram, ...) then a flood of 1000 INVITEs: same process, still answering |
 | | `load_registrations` | 300 registrations at 100 per second, none fail |
 | | `load_calls` | 200 short calls at 25 per second, none fail, no channel is left behind, memory grows by less than 100 MB |
@@ -117,6 +118,8 @@ A suite that has never failed proves little. [`hack/mutants.py`](hack/mutants.py
 | Extension 601 never hangs up | `call_ended_by_pbx` |
 | Endpoint 101 also allows G.722, which a caller offers alone | `invite_no_common_codec` |
 | Endpoint 101 keeps up to five contacts and never replaces the old one | `register_replaces_contact` |
+| SIP over TCP listens on `0.0.0.0` while UDP stays on the loopback address | `listens_only_where_expected` |
+| The TCP transport is removed | `register_over_tcp` |
 
 The same idea applies inside the harness: `media_control_loose_rtp_is_detected` boots a second PBX with strict RTP off and requires the injection to be answered. Without that control, "nothing came back" could just mean the test never injected anything.
 
@@ -150,7 +153,7 @@ These came from running against real Asterisk 18 and 20, not from the documentat
 pbx/             test PBX configuration (templates)
 scenarios/       SIPp scenarios: registration, calls, phones (XML)
 sipreg/
-  suite.py       the 24 checks
+  suite.py       the 25 checks
   pbx.py         starts Asterisk, asks it questions (contacts, channels, listeners, logs)
   sipp.py        runs a scenario, reads its statistics and trace
   trace.py       checks that the scenarios themselves spoke correct SIP
@@ -158,13 +161,13 @@ sipreg/
   malformed.py   35 hostile datagrams and the INVITE flood
   pcap.py        writes the RTP audio SIPp plays (no binary files in the repository)
   report.py      JUnit XML and Markdown
-hack/mutants.py  breaks the PBX twelve ways and checks the suite notices
+hack/mutants.py  breaks the PBX fourteen ways and checks the suite notices
 tests/           unit tests that need neither Asterisk nor SIPp
 ```
 
 ## Limits
 
-- **UDP only.** No TCP, TLS or WebSocket transports, no SRTP.
+- **UDP, plus one registration over TCP.** Calls over TCP are not tested yet; no TLS or WebSocket transports, no SRTP.
 - **One PBX, one codec family.** G.711 on loopback; one check that a caller offering no allowed codec is refused with 488, but no transcoding, no video, no T.38, no NAT.
 - **Not a benchmark.** The load checks prove that nothing breaks under a burst on one machine, not how many calls a server can carry.
 - **Linux with `/proc`.** The listener and memory checks read it.
