@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import importlib.util
 import re
+import shutil
 import struct
 import tempfile
 import unittest
@@ -245,10 +246,25 @@ class Config(unittest.TestCase):
         for key in ("astdbdir", "astspooldir", "astrundir", "astlogdir"):
             self.assertRegex(text, rf"{key} => {re.escape(str(d))}/")
 
-    def test_the_test_pbx_has_no_anonymous_endpoint_and_one_sip_transport(self):
+    def test_the_test_pbx_has_no_anonymous_endpoint_and_a_udp_and_a_tcp_transport_on_loopback(self):
         text = (ROOT / "pbx" / "pjsip.conf").read_text()
         self.assertNotIn("[anonymous]", text)
-        self.assertEqual(len(re.findall(r"type\s*=\s*transport", text)), 1)
+        transports = re.findall(r"type = transport\nprotocol = (\w+)\nbind = (\S+)", text)
+        self.assertEqual(transports, [("udp", "127.0.0.1:${SIP_PORT}"), ("tcp", "127.0.0.1:${SIP_PORT}")])
+
+    def test_every_mutant_edit_applies_to_the_templates(self):
+        # the edits match exact text; a reworded template would otherwise only break the mutants job in CI
+        spec = importlib.util.spec_from_file_location("mutants", ROOT / "hack" / "mutants.py")
+        mutants = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mutants)
+        self.assertIn("no-tcp-transport", [m[0] for m in mutants.MUTANTS])
+        for name, _what, edit, *_ in mutants.MUTANTS:
+            with self.subTest(mutant=name), tempfile.TemporaryDirectory() as tmp:
+                shutil.copytree(ROOT / "pbx", tmp, dirs_exist_ok=True)
+                before = {f.name: f.read_text() for f in Path(tmp).iterdir()}
+                edit(Path(tmp))
+                after = {f.name: f.read_text() for f in Path(tmp).iterdir()}
+                self.assertNotEqual(before, after, "the edit changed nothing")
 
     def test_hex_addresses(self):
         self.assertEqual(pbx._hex_addr("0100007F"), "127.0.0.1")
